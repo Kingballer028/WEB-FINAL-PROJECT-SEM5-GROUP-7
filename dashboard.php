@@ -123,7 +123,10 @@ require_once 'includes/header.php';
                 </div>
             </div>
 
-            <div style="display: flex; gap: 10px;">
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button type="button" class="button button-small" onclick="openCertificateModal()" style="background: #10b981; border-color: #10b981;">
+                    &#127891; View Certificate
+                </button>
                 <a href="profile.php" class="button button-small button-outline">&#9998; Edit Profile</a>
                 <?php if ($currentUser['role'] === 'admin'): ?>
                     <a href="admin/index.php" class="button button-small">&#9881; Admin Console</a>
@@ -233,8 +236,11 @@ require_once 'includes/header.php';
                                         <span>&#127891; Instructor: <?= escape($me['speaker']) ?></span>
                                     </div>
                                 </div>
-                                <div>
+                                <div style="display: flex; gap: 8px; align-items: center;">
                                     <span class="role-badge role-member">&#10003; <?= ucfirst(escape($me['reg_status'])) ?></span>
+                                    <button type="button" class="button button-small button-outline" style="font-size: 11px; padding: 4px 8px;" onclick="openTicketModal('<?= escape(addslashes($me['title'])) ?>', '<?= escape(addslashes(format_date($me['event_date']))) ?>', '<?= escape(addslashes($me['venue'])) ?>', '<?= escape(addslashes($me['speaker'])) ?>', '<?= escape(addslashes($currentUser['full_name'])) ?>', 'DGT-<?= str_pad($me['id'], 4, '0', STR_PAD_LEFT) ?>-<?= (int)$currentUser['id'] ?>')">
+                                        &#127915; Pass
+                                    </button>
                                 </div>
                             </div>
                         <?php endforeach; ?>
@@ -305,6 +311,123 @@ require_once 'includes/header.php';
             </div>
         </div>
     </div>
+    <!-- CERTIFICATE MODAL -->
+    <div id="certModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 9999; overflow-y: auto; padding: 20px; align-items: center; justify-content: center;">
+        <div style="background: #ffffff; max-width: 780px; width: 100%; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,0.3); overflow: hidden; margin: auto;">
+            <div style="background: #24213f; color: #ffffff; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center;">
+                <strong style="font-size: 14px;">&#127891; Official Certificate of Completion</strong>
+                <button type="button" onclick="closeCertificateModal()" style="background: none; border: none; color: #ffffff; font-size: 20px; cursor: pointer;">&times;</button>
+            </div>
+            
+            <div id="printableCertificate" style="padding: 35px 40px; background: #ffffff; border: 8px double #7138dc; margin: 20px; position: relative;">
+                <div style="text-align: center; margin-bottom: 25px;">
+                    <img src="assets/jgirls.png" alt="Django Girls Logo" style="height: 55px; margin-bottom: 8px;" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/a/a6/Djangogirls-logo.png'">
+                    <h2 style="font-size: 22px; color: #7138dc; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 4px;">Django Girls Sierra Leone</h2>
+                    <p style="font-size: 12px; color: #6b6680; text-transform: uppercase; letter-spacing: 1px;">In Collaboration with Limkokwing University of Creative Technology</p>
+                </div>
+
+                <div style="text-align: center; margin: 30px 0;">
+                    <p style="font-size: 13.5px; color: #444; font-style: italic;">This is to proudly certify that</p>
+                    <h1 style="font-size: 28px; color: #24213f; margin: 12px 0; border-bottom: 2px solid #7138dc; display: inline-block; padding: 0 25px 6px 25px;">
+                        <?= escape($currentUser['full_name']) ?>
+                    </h1>
+                    <p style="font-size: 14px; color: #333; line-height: 1.7; max-width: 580px; margin: 16px auto 0 auto;">
+                        has actively engaged and made significant progress in the <strong>Web Programming & Python Development Track</strong>, demonstrating practical proficiency in HTML5, CSS3, Python scripting, dynamic database management, and web application architecture.
+                    </p>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 40px; padding-top: 20px; border-top: 1px dashed #e3dcf0;">
+                    <div>
+                        <p style="font-size: 11.5px; color: #6b6680;">Issued Date: <strong><?= date('F d, Y') ?></strong></p>
+                        <p style="font-size: 11px; color: #888;">Credential ID: <strong>DG-SL-2026-<?= strtoupper(substr(md5($currentUser['id'] . 'DG_SALT'), 0, 10)) ?></strong></p>
+                    </div>
+                    <div style="text-align: right;">
+                        <strong style="color: #24213f; font-size: 13px;">Group 7 & Faculty Advisors</strong>
+                        <p style="font-size: 11px; color: #6b6680;">DCOMP207 Web Programming</p>
+                    </div>
+                </div>
+            </div>
+
+            <div style="background: #fbfaff; padding: 14px 20px; border-top: 1px solid #ede8f5; display: flex; justify-content: flex-end; gap: 10px;">
+                <button type="button" class="button button-small button-outline" onclick="closeCertificateModal()">Close</button>
+                <button type="button" class="button button-small" onclick="window.print()">&#128438; Print / Save as PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- WORKSHOP PASS MODAL -->
+    <div id="ticketModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 9999; overflow-y: auto; padding: 20px; align-items: center; justify-content: center;">
+        <div style="background: #ffffff; max-width: 500px; width: 100%; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,0.3); overflow: hidden; margin: auto;">
+            <div style="background: #7138dc; color: #ffffff; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center;">
+                <strong style="font-size: 14px;">&#127915; Digital Workshop Pass</strong>
+                <button type="button" onclick="closeTicketModal()" style="background: none; border: none; color: #ffffff; font-size: 20px; cursor: pointer;">&times;</button>
+            </div>
+            
+            <div style="padding: 24px; text-align: left;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid #ede8f5; padding-bottom: 10px;">
+                    <div>
+                        <span class="eyebrow" style="font-size: 10.5px;">ATTENDEE PASS</span>
+                        <h4 id="passAttendeeName" style="color: #24213f; font-size: 16px; margin-top: 2px;"></h4>
+                    </div>
+                    <span id="passSerial" style="font-size: 11px; font-weight: 700; color: #7138dc; background: #f2ebff; padding: 4px 8px; border-radius: 4px;"></span>
+                </div>
+
+                <h3 id="passEventTitle" style="color: #24213f; font-size: 17px; margin-bottom: 10px;"></h3>
+
+                <div style="background: #fbfaff; padding: 14px; border-radius: 6px; border: 1px solid #e3dcf0; display: flex; flex-direction: column; gap: 8px; font-size: 13px;">
+                    <div>&#128197; <strong>Date & Time:</strong> <span id="passEventDate"></span></div>
+                    <div>&#128205; <strong>Venue:</strong> <span id="passEventVenue"></span></div>
+                    <div>&#127891; <strong>Instructor:</strong> <span id="passEventSpeaker"></span></div>
+                </div>
+
+                <div style="text-align: center; margin-top: 18px; padding-top: 14px; border-top: 1px dashed #e3dcf0;">
+                    <img src="assets/qr_live_system.png" alt="Pass QR Code" style="width: 100px; height: 100px; display: block; margin: 0 auto 6px auto;">
+                    <small style="color: #6b6680; font-size: 11px;">Present this digital badge at the workshop registration desk.</small>
+                </div>
+            </div>
+
+            <div style="background: #fbfaff; padding: 12px 20px; border-top: 1px solid #ede8f5; display: flex; justify-content: flex-end; gap: 10px;">
+                <button type="button" class="button button-small button-outline" onclick="closeTicketModal()">Close</button>
+                <button type="button" class="button button-small" onclick="window.print()">&#128438; Print Pass</button>
+            </div>
+        </div>
+    </div>
 </main>
+
+<script>
+function openCertificateModal() {
+    const modal = document.getElementById('certModal');
+    if (modal) modal.style.display = 'flex';
+}
+
+function closeCertificateModal() {
+    const modal = document.getElementById('certModal');
+    if (modal) modal.style.display = 'none';
+}
+
+function openTicketModal(title, date, venue, speaker, attendee, serial) {
+    document.getElementById('passEventTitle').textContent = title;
+    document.getElementById('passEventDate').textContent = date;
+    document.getElementById('passEventVenue').textContent = venue;
+    document.getElementById('passEventSpeaker').textContent = speaker;
+    document.getElementById('passAttendeeName').textContent = attendee;
+    document.getElementById('passSerial').textContent = serial;
+    const modal = document.getElementById('ticketModal');
+    if (modal) modal.style.display = 'flex';
+}
+
+function closeTicketModal() {
+    const modal = document.getElementById('ticketModal');
+    if (modal) modal.style.display = 'none';
+}
+
+// Close modals when clicking outside
+window.addEventListener('click', function(e) {
+    const certModal = document.getElementById('certModal');
+    const ticketModal = document.getElementById('ticketModal');
+    if (e.target === certModal) closeCertificateModal();
+    if (e.target === ticketModal) closeTicketModal();
+});
+</script>
 
 <?php require_once 'includes/footer.php'; ?>

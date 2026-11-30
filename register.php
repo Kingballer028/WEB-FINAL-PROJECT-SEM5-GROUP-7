@@ -135,12 +135,22 @@ require_once 'includes/header.php';
 
             <div class="form-group">
                 <label for="password">Password (Minimum 8 characters) <span style="color: var(--danger)">*</span></label>
-                <input type="password" id="password" name="password" placeholder="••••••••" required>
+                <div class="password-input-wrapper">
+                    <input type="password" id="password" name="password" placeholder="••••••••" required>
+                    <button type="button" class="toggle-password" data-target="password" aria-label="Show or hide password" title="Show/Hide Password">
+                        <span class="eye-icon">&#128065;</span>
+                    </button>
+                </div>
             </div>
 
             <div class="form-group">
                 <label for="confirm_password">Confirm Password <span style="color: var(--danger)">*</span></label>
-                <input type="password" id="confirm_password" name="confirm_password" placeholder="••••••••" required>
+                <div class="password-input-wrapper">
+                    <input type="password" id="confirm_password" name="confirm_password" placeholder="••••••••" required>
+                    <button type="button" class="toggle-password" data-target="confirm_password" aria-label="Show or hide password" title="Show/Hide Password">
+                        <span class="eye-icon">&#128065;</span>
+                    </button>
+                </div>
             </div>
 
             <button type="submit" class="button button-full button-large" style="margin-top: 10px;">

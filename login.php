@@ -78,7 +78,12 @@ require_once 'includes/header.php';
 
             <div class="form-group">
                 <label for="password">Password</label>
-                <input type="password" id="password" name="password" placeholder="••••••••" required>
+                <div class="password-input-wrapper">
+                    <input type="password" id="password" name="password" placeholder="••••••••" required>
+                    <button type="button" class="toggle-password" data-target="password" aria-label="Show or hide password" title="Show/Hide Password">
+                        <span class="eye-icon">&#128065;</span>
+                    </button>
+                </div>
             </div>
 
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-size: 13px;">
@@ -96,14 +101,6 @@ require_once 'includes/header.php';
         <p style="text-align: center; margin-top: 24px; font-size: 13.5px; color: var(--muted);">
             Don't have an account? <a href="register.php" style="font-weight: 700;">Sign up here</a>
         </p>
-
-        <!-- DEMONSTRATION CREDENTIALS HELPER FOR EXAMINER -->
-        <div style="margin-top: 30px; padding: 18px; background: var(--lavender-light); border: 1px dashed var(--purple); border-radius: var(--radius-sm); font-size: 12.5px;">
-            <strong style="color: var(--purple-dark); display: block; margin-bottom: 8px;">Quick Test Credentials (For Examiner & Evaluation):</strong>
-            <p style="margin-bottom: 4px;"><strong>Admin:</strong> <code>admin@djangogirls.sl</code> / <code>Admin123!</code></p>
-            <p style="margin-bottom: 4px;"><strong>Mentor:</strong> <code>mentor@djangogirls.sl</code> / <code>Mentor123!</code></p>
-            <p><strong>Member (Alpha Jalloh):</strong> <code>alpha.jalloh@djangogirls.sl</code> / <code>Alpha123!</code></p>
-        </div>
     </div>
 </main>
 

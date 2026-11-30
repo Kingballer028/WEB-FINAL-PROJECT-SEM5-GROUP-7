@@ -80,14 +80,19 @@ require_once 'includes/header.php';
         <?php endif; ?>
     </div>
 
-    <!-- CATEGORY FILTER BAR -->
-    <div class="filter-bar">
-        <a href="events.php" class="filter-chip <?= ($filterCategory === '') ? 'active' : '' ?>">All Categories</a>
-        <?php foreach ($categories as $cat): ?>
-            <a href="events.php?category=<?= urlencode($cat) ?>" class="filter-chip <?= ($filterCategory === $cat) ? 'active' : '' ?>">
-                <?= escape($cat) ?>
-            </a>
-        <?php endforeach; ?>
+    <!-- LIVE SEARCH & CATEGORY FILTER BAR -->
+    <div style="display: flex; gap: 14px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+        <div style="flex: 1; min-width: 260px;">
+            <input type="text" id="eventLiveSearch" placeholder="&#128269; Live search workshops by title, speaker, or venue..." style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 13.5px; background: #ffffff;">
+        </div>
+        <div class="filter-bar" style="margin-bottom: 0;">
+            <a href="events.php" class="filter-chip <?= ($filterCategory === '') ? 'active' : '' ?>">All Categories</a>
+            <?php foreach ($categories as $cat): ?>
+                <a href="events.php?category=<?= urlencode($cat) ?>" class="filter-chip <?= ($filterCategory === $cat) ? 'active' : '' ?>">
+                    <?= escape($cat) ?>
+                </a>
+            <?php endforeach; ?>
+        </div>
     </div>
 
     <!-- EVENTS GRID -->
@@ -130,6 +135,15 @@ require_once 'includes/header.php';
                         </div>
 
                         <div class="event-actions">
+                            <?php
+                                $startGCal = gmdate('Ymd\THis\Z', strtotime($evt['event_date']));
+                                $endGCal = gmdate('Ymd\THis\Z', strtotime($evt['event_date']) + 3 * 3600);
+                                $gcalUrl = "https://calendar.google.com/calendar/render?action=TEMPLATE" .
+                                           "&text=" . urlencode($evt['title']) .
+                                           "&dates=" . $startGCal . "/" . $endGCal .
+                                           "&details=" . urlencode($evt['description'] . " | Instructor: " . $evt['speaker']) .
+                                           "&location=" . urlencode($evt['venue']);
+                            ?>
                             <?php if (!is_logged_in()): ?>
                                 <a href="login.php" class="button button-small button-outline button-full">
                                     Log in to Register
@@ -139,6 +153,9 @@ require_once 'includes/header.php';
                                     <span class="button button-small button-success" style="flex: 1; cursor: default;">
                                         &#10003; Registered
                                     </span>
+                                    <a href="<?= $gcalUrl ?>" target="_blank" rel="noopener noreferrer" class="button button-small button-outline" title="Add to Google Calendar" style="padding: 5px 8px; font-size: 11px;">
+                                        &#128197; +Cal
+                                    </a>
                                     <form method="POST" action="events.php" style="margin: 0;" onsubmit="return confirm('Are you sure you want to cancel your registration?');">
                                         <input type="hidden" name="action" value="cancel">
                                         <input type="hidden" name="event_id" value="<?= (int)$evt['id'] ?>">
@@ -156,13 +173,18 @@ require_once 'includes/header.php';
                                     Sold Out (Capacity Reached)
                                 </button>
                             <?php else: ?>
-                                <form method="POST" action="events.php" style="margin: 0;">
-                                    <input type="hidden" name="action" value="register">
-                                    <input type="hidden" name="event_id" value="<?= (int)$evt['id'] ?>">
-                                    <button type="submit" class="button button-small button-full">
-                                        Register Now (Free) &rarr;
-                                    </button>
-                                </form>
+                                <div style="display: flex; gap: 8px;">
+                                    <form method="POST" action="events.php" style="margin: 0; flex: 1;">
+                                        <input type="hidden" name="action" value="register">
+                                        <input type="hidden" name="event_id" value="<?= (int)$evt['id'] ?>">
+                                        <button type="submit" class="button button-small button-full">
+                                            Register Now (Free) &rarr;
+                                        </button>
+                                    </form>
+                                    <a href="<?= $gcalUrl ?>" target="_blank" rel="noopener noreferrer" class="button button-small button-outline" title="Add to Google Calendar" style="padding: 5px 8px; font-size: 11px;">
+                                        &#128197;
+                                    </a>
+                                </div>
                             <?php endif; ?>
                         </div>
                     </div>
@@ -176,5 +198,21 @@ require_once 'includes/header.php';
         <?php endif; ?>
     </div>
 </main>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('eventLiveSearch');
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const query = this.value.toLowerCase().trim();
+            const cards = document.querySelectorAll('.event-card');
+            cards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                card.style.display = text.includes(query) ? '' : 'none';
+            });
+        });
+    }
+});
+</script>
 
 <?php require_once 'includes/footer.php'; ?>

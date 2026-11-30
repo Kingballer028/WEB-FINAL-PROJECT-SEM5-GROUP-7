@@ -81,14 +81,19 @@ require_once 'includes/header.php';
         </div>
     </div>
 
-    <!-- CATEGORY PILLS -->
-    <div class="filter-bar">
-        <a href="community.php" class="filter-chip <?= ($filterCat === 0) ? 'active' : '' ?>">All Channels</a>
-        <?php foreach ($categories as $cat): ?>
-            <a href="community.php?cat=<?= (int)$cat['id'] ?>" class="filter-chip <?= ($filterCat === (int)$cat['id']) ? 'active' : '' ?>">
-                <?= escape($cat['name']) ?>
-            </a>
-        <?php endforeach; ?>
+    <!-- LIVE SEARCH & CATEGORY PILLS -->
+    <div style="display: flex; gap: 14px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+        <div style="flex: 1; min-width: 260px;">
+            <input type="text" id="forumSearchInput" placeholder="&#128269; Live search forum discussions by title or author..." style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 13.5px; background: #ffffff;">
+        </div>
+        <div class="filter-bar" style="margin-bottom: 0;">
+            <a href="community.php" class="filter-chip <?= ($filterCat === 0) ? 'active' : '' ?>">All Channels</a>
+            <?php foreach ($categories as $cat): ?>
+                <a href="community.php?cat=<?= (int)$cat['id'] ?>" class="filter-chip <?= ($filterCat === (int)$cat['id']) ? 'active' : '' ?>">
+                    <?= escape($cat['name']) ?>
+                </a>
+            <?php endforeach; ?>
+        </div>
     </div>
 
     <!-- THREADS LIST -->
@@ -186,5 +191,34 @@ require_once 'includes/header.php';
         <?php endif; ?>
     </div>
 </main>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Live search
+    const searchInput = document.getElementById('forumSearchInput');
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const query = this.value.toLowerCase().trim();
+            const items = document.querySelectorAll('.thread-item');
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                item.style.display = text.includes(query) ? '' : 'none';
+            });
+        });
+    }
+
+    // Make entire thread card clickable
+    document.querySelectorAll('.thread-item').forEach(function(item) {
+        var link = item.querySelector('.thread-main h3 a');
+        if (link) {
+            item.addEventListener('click', function(e) {
+                // Don't intercept if user clicked on another link inside the card
+                if (e.target.closest('a') && e.target.closest('a') !== link) return;
+                window.location.href = link.href;
+            });
+        }
+    });
+});
+</script>
 
 <?php require_once 'includes/footer.php'; ?>

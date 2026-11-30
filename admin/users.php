@@ -69,12 +69,17 @@ require_once __DIR__ . '/../includes/header.php';
     </div>
 
     <!-- ADMIN SUB-BAR -->
-    <div class="filter-bar" style="margin-bottom: 25px;">
+    <div class="filter-bar" style="margin-bottom: 20px;">
         <a href="index.php" class="filter-chip">&#9881; Overview</a>
         <a href="users.php" class="filter-chip active">&#128101; Manage Users (<?= count($users) ?>)</a>
         <a href="events.php" class="filter-chip">&#128197; Manage Workshops</a>
         <a href="resources.php" class="filter-chip">&#128218; Manage Resources</a>
         <a href="reports.php" class="filter-chip">&#128202; Reports & Analytics</a>
+    </div>
+
+    <!-- QUICK SEARCH FILTER -->
+    <div style="margin-bottom: 20px;">
+        <input type="text" id="userLiveSearch" placeholder="&#128269; Instant search users by name, email, role, or phone..." style="width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 13.5px; background: #ffffff;">
     </div>
 
     <div class="admin-table-container">
@@ -158,5 +163,21 @@ require_once __DIR__ . '/../includes/header.php';
         </table>
     </div>
 </main>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('userLiveSearch');
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const query = this.value.toLowerCase().trim();
+            const rows = document.querySelectorAll('.admin-table tbody tr');
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(query) ? '' : 'none';
+            });
+        });
+    }
+});
+</script>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

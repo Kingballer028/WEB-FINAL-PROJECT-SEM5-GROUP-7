@@ -84,8 +84,9 @@ CREATE TABLE IF NOT EXISTS resources (
     title VARCHAR(200) NOT NULL,
     description TEXT NOT NULL,
     category VARCHAR(80) NOT NULL,
-    resource_type ENUM('guide', 'tutorial', 'template', 'video', 'pdf') NOT NULL DEFAULT 'guide',
-    external_link VARCHAR(255) NOT NULL,
+    resource_type ENUM('guide', 'tutorial', 'template', 'video', 'pdf', 'image', 'document') NOT NULL DEFAULT 'guide',
+    external_link VARCHAR(255) NULL DEFAULT NULL,
+    file_path VARCHAR(255) NULL DEFAULT NULL,
     created_by INT UNSIGNED NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL

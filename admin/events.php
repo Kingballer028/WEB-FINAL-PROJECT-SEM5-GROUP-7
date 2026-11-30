@@ -142,8 +142,9 @@ require_once __DIR__ . '/../includes/header.php';
     <div class="dashboard-grid">
         <!-- WORKSHOP LISTING TABLE -->
         <div class="card">
-            <div class="card-header">
+            <div class="card-header" style="flex-wrap: wrap; gap: 10px;">
                 <h2>All Scheduled Workshops</h2>
+                <input type="text" id="adminEventSearch" placeholder="&#128269; Quick search workshops..." style="padding: 6px 12px; font-size: 12.5px; border: 1px solid var(--border); border-radius: var(--radius-sm); width: 220px;">
             </div>
 
             <div class="admin-table-container">
@@ -248,5 +249,21 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
     </div>
 </main>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('adminEventSearch');
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const query = this.value.toLowerCase().trim();
+            const rows = document.querySelectorAll('.card .admin-table tbody tr');
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(query) ? '' : 'none';
+            });
+        });
+    }
+});
+</script>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
